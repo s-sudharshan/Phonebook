@@ -1,0 +1,121 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.HashMap;
+import java.util.TreeMap;
+
+public class Main {
+    public static class SimplePhonebookGUI {
+        private TreeMap<String, String> phonebook;
+
+        public SimplePhonebookGUI() {
+            phonebook = new TreeMap<>();
+            createGUI();
+        }
+
+        private void createGUI() {
+            // Create main JFrame
+            JFrame frame = new JFrame("Phonebook");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setSize(600, 500);
+            frame.setLayout(new FlowLayout());
+
+            // Create components
+            JLabel nameLabel = new JLabel("Name:");
+            JTextField nameField = new JTextField(20);
+            JLabel phoneLabel = new JLabel("Phone:");
+            JTextField phoneField = new JTextField(20);
+
+            JButton addButton = new JButton("Add Contact");
+            JButton deleteButton = new JButton("Delete Contact");
+            JButton searchButton = new JButton("Search Contact");
+            JButton viewButton = new JButton("View All Contacts");
+
+            JTextArea displayArea = new JTextArea(50, 30);
+            displayArea.setEditable(false);
+            JScrollPane scrollPane = new JScrollPane(displayArea);
+
+            // Add components to frame
+            frame.add(nameLabel);
+            frame.add(nameField);
+            frame.add(phoneLabel);
+            frame.add(phoneField);
+            frame.add(addButton);
+            frame.add(deleteButton);
+            frame.add(searchButton);
+            frame.add(viewButton);
+            frame.add(scrollPane);
+
+            // Add Contact Button Action
+            addButton.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    String name = nameField.getText().trim();
+                    String phone = phoneField.getText().trim();
+                    if (!name.isEmpty() && !phone.isEmpty()) {
+                        phonebook.put(name, phone);
+                        displayArea.setText("Contact added: " + name + " - " + phone + "\n");
+                        nameField.setText("");
+                        phoneField.setText("");
+                    } else {
+                        displayArea.setText("Please enter both name and phone number.\n");
+                    }
+                }
+            });
+
+            // Delete Contact Button Action
+            deleteButton.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    String name = nameField.getText().trim();
+                    if (phonebook.containsKey(name)) {
+                        phonebook.remove(name);
+                        displayArea.setText("Contact deleted: " + name + "\n");
+                    } else {
+                        displayArea.setText("Contact not found.\n");
+                    }
+                    nameField.setText("");
+                }
+            });
+
+            // Search Contact Button Action
+            searchButton.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    String name = nameField.getText().trim();
+                    if (phonebook.containsKey(name)) {
+                        displayArea.setText("Found: " + name + " - " + phonebook.get(name) + "\n");
+                    } else {
+                        displayArea.setText("Contact not found.\n");
+                    }
+                }
+            });
+
+            // View All Contacts Button Action
+            viewButton.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    if (phonebook.isEmpty()) {
+                        displayArea.setText("Phonebook is empty.\n");
+                    } else {
+                        StringBuilder allContacts = new StringBuilder("Contacts:\n");
+                        for (String name : phonebook.keySet()) {
+                            allContacts.append(name).append(": ").append(phonebook.get(name)).append("\n");
+                        }
+                        displayArea.setText(allContacts.toString());
+                    }
+                }
+            });
+
+            // Display the frame
+            frame.setVisible(true);
+        }
+
+
+    }
+
+    public static void main(String[] args) {
+        new SimplePhonebookGUI();
+    }
+}
